@@ -193,4 +193,71 @@ describe('DeleteCommentUseCase', () => {
     expect(mockCommentRepository.softDeleteComment).toHaveBeenCalledTimes(1);
     expect(mockCommentRepository.softDeleteComment).toHaveBeenCalledWith('comment-123');
   });
+
+  it('should use fallback verification when repository has no verifyCommentOwner (owner mismatch)', async () => {
+    // Arrange
+    const useCasePayload = {
+      threadId: 'thread-123',
+      commentId: 'comment-123',
+      owner: 'user-123',
+    };
+
+    const mockthreadsRepository = {
+      verifyThreadExist: jest.fn(() => Promise.resolve()),
+    };
+
+    const mockCommentRepository = {
+      // no verifyCommentOwner defined to trigger fallback
+      getCommentById: jest.fn(() => Promise.resolve({
+        id: 'comment-123',
+        thread_id: 'thread-123',
+        owner: 'other-user',
+      })),
+      softDeleteComment: jest.fn(),
+    };
+
+    const deleteCommentUseCase = new DeleteCommentUseCase({
+      threadsRepository: mockthreadsRepository,
+      commentRepository: mockCommentRepository,
+    });
+
+    // Action & Assert
+    await expect(deleteCommentUseCase.execute(useCasePayload))
+      .rejects
+      .toThrow('COMMENT_NOT_OWNER');
+  });
+
+  it('should use fallback verification when repository has no verifyCommentOwner (owner match)', async () => {
+    // Arrange
+    const useCasePayload = {
+      threadId: 'thread-123',
+      commentId: 'comment-123',
+      owner: 'user-123',
+    };
+
+    const mockthreadsRepository = {
+      verifyThreadExist: jest.fn(() => Promise.resolve()),
+    };
+
+    const mockCommentRepository = {
+      // no verifyCommentOwner defined to trigger fallback
+      getCommentById: jest.fn(() => Promise.resolve({
+        id: 'comment-123',
+        thread_id: 'thread-123',
+        owner: 'user-123',
+      })),
+      softDeleteComment: jest.fn(() => Promise.resolve()),
+    };
+
+    const deleteCommentUseCase = new DeleteCommentUseCase({
+      threadsRepository: mockthreadsRepository,
+      commentRepository: mockCommentRepository,
+    });
+
+    // Action
+    await deleteCommentUseCase.execute(useCasePayload);
+
+    // Assert
+    expect(mockCommentRepository.softDeleteComment).toHaveBeenCalledWith('comment-123');
+  });
 });

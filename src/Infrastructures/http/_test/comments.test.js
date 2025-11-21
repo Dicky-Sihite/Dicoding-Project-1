@@ -108,7 +108,7 @@ describe('POST /threads/{threadId}/comments', () => {
     expect(response.statusCode).toBe(404);
     const resp = JSON.parse(response.payload);
     expect(resp.status).toBe('fail');
-    expect(resp.message).toBe('thread not found');
+    expect(resp.message).toBe('thread tidak ditemukan');
   });
 
   it('should respond 400 when payload invalid', async () => {
@@ -128,6 +128,6 @@ describe('POST /threads/{threadId}/comments', () => {
     expect(response.statusCode).toBe(400);
     const resp = JSON.parse(response.payload);
     expect(resp.status).toBe('fail');
-    expect(resp.message).toBe('payload tidak sesuai');
+    expect(resp.message).toBe('konten komentar tidak boleh kosong');
   });
 });
