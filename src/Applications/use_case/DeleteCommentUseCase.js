@@ -11,34 +11,14 @@ class DeleteCommentUseCase {
     // pastikan thread ada
     await this._threadsRepository.verifyThreadExist(threadId);
 
-    // pastikan comment ada
-    const comment = await this._commentRepository.getCommentById(commentId);
-    if (!comment) {
-      throw new Error('COMMENT_NOT_FOUND');
-    }
-
-    // pastikan comment termasuk dalam thread yang dimaksud (opsional, safety)
-    if (comment.thread_id !== threadId) {
-      throw new Error('COMMENT_NOT_FOUND');
-    }
+    // pastikan comment ada di thread
+    await this._commentRepository.verifyCommentAvailable({ commentId, threadId });
 
     // verifikasi owner komentar (akan throw jika bukan owner)
-    await this._comment_repository_verifyOwner(commentId, owner);
+    await this._commentRepository.verifyCommentOwner(commentId, owner);
 
     // soft delete
     await this._commentRepository.softDeleteComment(commentId);
-  }
-
-  // helper to unify verify owner behaviour: prefer repository method if available
-  async _comment_repository_verifyOwner(commentId, owner) {
-    if (typeof this._commentRepository.verifyCommentOwner === 'function') {
-      return this._commentRepository.verifyCommentOwner(commentId, owner);
-    }
-    // fallback: manual check
-    const comment = await this._commentRepository.getCommentById(commentId);
-    if (!comment) throw new Error('COMMENT_NOT_FOUND');
-    if (comment.owner !== owner) throw new Error('COMMENT_NOT_OWNER');
-    return true;
   }
 }
 

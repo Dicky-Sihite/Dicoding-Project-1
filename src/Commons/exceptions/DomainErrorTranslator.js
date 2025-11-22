@@ -1,5 +1,6 @@
 const InvariantError = require('./InvariantError');
 const NotFoundError = require('./NotFoundError');
+const AuthorizationError = require('./AuthorizationError');
 
 const DomainErrorTranslator = {
   translate(error) {
@@ -33,6 +34,7 @@ DomainErrorTranslator._directories = {
   'NEW_REPLY.INVALID_PAYLOAD': new InvariantError('payload reply tidak sesuai'),
   'NEW_REPLY.NOT_CONTAIN_CONTENT': new InvariantError('konten reply tidak boleh kosong'),
   'NEW_REPLY.CONTENT_NOT_STRING': new InvariantError('konten reply harus berupa string'),
+  'COMMENT_NOT_OWNER': new AuthorizationError('anda tidak berhak mengakses resource ini'),
 };
 
 module.exports = DomainErrorTranslator;

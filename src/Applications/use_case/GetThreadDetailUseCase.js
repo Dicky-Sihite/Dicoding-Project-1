@@ -20,12 +20,20 @@ class GetThreadDetailUseCase {
       comments.map(async (comment) => {
         const replies = await this._replyRepository.getRepliesByCommentId(comment.id);
 
+        // Format replies: jika is_delete true, tampilkan pesan dihapus
+        const formattedReplies = replies.map((reply) => ({
+          id: reply.id,
+          username: reply.username,
+          date: reply.date,
+          content: reply.is_delete ? '**balasan telah dihapus**' : reply.content,
+        }));
+
         return {
           id: comment.id,
           username: comment.username,
           date: comment.date,
           content: comment.is_delete ? '**komentar telah dihapus**' : comment.content,
-          replies: replies,
+          replies: formattedReplies,
         };
       })
     );
